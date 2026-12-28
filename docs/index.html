@@ -151,7 +151,7 @@ function setStatus(v) {
   $('submit').disabled = !v;
 }
 function setCount(n) {
-  const max = guest ? guest.invited : 1;
+  const max = 10; // same as MAX_COUNT in Code.gs
   count = Math.max(1, Math.min(max, n));
   $('count').textContent = count;
   $('minus').disabled = count <= 1;

@@ -8,6 +8,7 @@ const SETTINGS = 'הגדרות';
 const HEADERS = ['מזהה', 'שם', 'טלפון', 'מוזמנים', 'סטטוס', 'מגיעים', 'הערה', 'עודכן', 'נשלח SMS'];
 const C = { id: 1, name: 2, phone: 3, invited: 4, status: 5, coming: 6, note: 7, updated: 8, sent: 9 };
 const YES = 'מגיע', NO = 'לא מגיע';
+const MAX_COUNT = 10; // sanity cap per RSVP, same value in docs/index.html
 
 const DEFAULT_SETTINGS = [
   ['couple', 'טל & ירין'],
@@ -124,9 +125,8 @@ function saveRsvp_(p) {
     const row = findRow_(p.id);
     if (!row) return { ok: false, error: 'not_found' };
     const g = sheet_();
-    const invited = Number(g.getRange(row, C.invited).getValue()) || 1;
     const yes = p.status === 'yes';
-    const count = yes ? Math.max(1, Math.min(invited, parseInt(p.count, 10) || 1)) : 0;
+    const count = yes ? Math.max(1, Math.min(MAX_COUNT, parseInt(p.count, 10) || 1)) : 0;
     let note = String(p.note || '').slice(0, 300);
     if (/^[=+\-@]/.test(note)) note = "'" + note; // block formula injection
     g.getRange(row, C.status, 1, 4).setValues([[yes ? YES : NO, count, note, new Date()]]);
