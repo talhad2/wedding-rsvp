@@ -1,0 +1,6 @@
+dist/
+.clasp.json
+__pycache__/
+# private: email, sheet IDs, guest names / admin page
+CLAUDE.md
+apps-script/send.html

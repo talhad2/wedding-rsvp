@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f1e8">
+<meta name="robots" content="noindex">
+<title>אישור הגעה לחתונה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f7f1e8; --card:#fffdf9; --ink:#3b3330; --muted:#8a7f78; --accent:#b08d57; --accent-d:#8c6d3f; --ok:#5d8a66; --no:#b0645a; --line:#e9dfd1; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif; }
+  body { min-height:100vh; min-height:100dvh; display:flex; justify-content:center; padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom)); }
+  main { width:100%; max-width:440px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:28px 22px; box-shadow:0 10px 30px rgba(80,60,30,.08); }
+  .hero { text-align:center; padding:8px 0 22px; }
+  .ring { font-size:30px; }
+  .pre { color:var(--muted); font-size:15px; margin:6px 0 4px; }
+  h1 { font-family:'Frank Ruhl Libre',serif; font-size:40px; line-height:1.15; margin:4px 0 10px; color:var(--accent-d); font-weight:700; }
+  .date { font-size:18px; font-weight:500; letter-spacing:.5px; }
+  .divider { height:1px; background:var(--line); margin:20px 0; }
+  .venue { text-align:center; }
+  .venue b { display:block; font-size:18px; }
+  .venue span { color:var(--muted); font-size:15px; }
+  .nav { display:flex; gap:10px; margin-top:14px; }
+  .nav a { flex:1; text-align:center; text-decoration:none; color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:11px 8px; font-size:15px; font-weight:500; background:#fff; }
+  .hello { font-size:19px; text-align:center; margin:0 0 16px; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .choice { font:inherit; font-size:17px; font-weight:700; padding:16px 8px; border-radius:14px; border:2px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; transition:.15s; }
+  .choice.yes.on { border-color:var(--ok); background:var(--ok); color:#fff; }
+  .choice.no.on { border-color:var(--no); background:var(--no); color:#fff; }
+  .count { margin-top:18px; text-align:center; }
+  .count label { display:block; color:var(--muted); margin-bottom:8px; }
+  .stepper { display:inline-flex; align-items:center; gap:18px; }
+  .stepper button { width:48px; height:48px; border-radius:50%; border:2px solid var(--accent); background:#fff; color:var(--accent-d); font-size:26px; line-height:1; cursor:pointer; font-family:inherit; }
+  .stepper button:disabled { opacity:.35; }
+  .stepper output { font-size:34px; font-weight:700; min-width:44px; }
+  textarea { width:100%; margin-top:18px; border:1px solid var(--line); border-radius:12px; padding:12px; font:inherit; font-size:16px; resize:vertical; min-height:56px; background:#fff; color:var(--ink); }
+  .submit { width:100%; margin-top:18px; padding:16px; border:none; border-radius:14px; background:var(--accent); color:#fff; font:inherit; font-size:18px; font-weight:700; cursor:pointer; }
+  .submit:disabled { opacity:.5; }
+  .hint { text-align:center; color:var(--muted); font-size:13px; margin-top:12px; }
+  .thanks { text-align:center; }
+  .thanks .big { font-size:46px; }
+  .thanks h2 { font-family:'Frank Ruhl Libre',serif; color:var(--accent-d); margin:6px 0; font-size:28px; }
+  .link { background:none; border:none; color:var(--accent-d); text-decoration:underline; font:inherit; cursor:pointer; margin-top:14px; }
+  .center { text-align:center; color:var(--muted); padding:30px 0; }
+  .err { color:var(--no); text-align:center; margin-top:12px; font-size:15px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <section class="hero">
+      <div class="ring">💍</div>
+      <p class="pre">שמחים להזמין אתכם לחתונה של</p>
+      <h1 id="couple">&nbsp;</h1>
+      <div class="date" id="date"></div>
+    </section>
+
+    <section class="venue" id="venueBox" hidden>
+      <b id="venue"></b>
+      <span id="address"></span>
+      <div class="nav">
+        <a id="waze" target="_blank" rel="noopener">🚗 Waze</a>
+        <a id="maps" target="_blank" rel="noopener">📍 מפות</a>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <div id="loading" class="center">טוען…</div>
+    <div id="notFound" class="center" hidden>הקישור לא תקין. אפשר לפנות אלינו ישירות 🙏</div>
+
+    <form id="form" hidden>
+      <p class="hello">היי <b id="name"></b>, נשמח לדעת אם תגיעו</p>
+      <div class="choices">
+        <button type="button" class="choice yes" data-v="yes">מגיעים 🎉</button>
+        <button type="button" class="choice no" data-v="no">לא נוכל</button>
+      </div>
+      <div class="count" id="countBox" hidden>
+        <label>כמה תגיעו?</label>
+        <div class="stepper">
+          <button type="button" id="plus" aria-label="הוספה">+</button>
+          <output id="count">1</output>
+          <button type="button" id="minus" aria-label="הפחתה">−</button>
+        </div>
+      </div>
+      <textarea id="note" maxlength="300" placeholder="הערה (לא חובה) — למשל צמחוני, כיסא לתינוק"></textarea>
+      <button class="submit" id="submit" type="submit" disabled>שליחת אישור</button>
+      <div class="err" id="err" hidden></div>
+      <p class="hint" id="deadline"></p>
+    </form>
+
+    <section class="thanks" id="thanks" hidden>
+      <div class="big" id="tIcon"></div>
+      <h2 id="tTitle"></h2>
+      <p id="tText"></p>
+      <button class="link" id="edit" type="button">שינוי תשובה</button>
+    </section>
+  </div>
+</main>
+
+<script>
+// ← Paste your Apps Script Web App URL here (ends with /exec). Empty = demo mode.
+const API_URL = 'https://script.google.com/macros/s/AKfycby_BM3-D6tZyrGbSDdhP0ukqxGKziW0pVcTYCxCazr8Udx4XCfAzKzIc1I2pWc6CbCP/exec';
+const IN_GAS = !!(window.google && google.script && google.script.run);
+function gas(params) { return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(params)); }
+
+const qs = new URLSearchParams(location.search);
+const RAW_ID = '__GUEST_ID__';
+const ID = qs.get('g') || (RAW_ID.startsWith('__') ? '' : RAW_ID);
+const DEMO = !IN_GAS && (!API_URL || qs.has('demo'));
+const $ = id => document.getElementById(id);
+let guest = null, status = '', count = 1;
+
+const demoEvent = { couple:'ישראל & ישראלה', date:'07.07.2027', time:'19:30', venue:'שם האולם', address:'רחוב לדוגמה 1', waze:'', maps:'', deadline:'20.06.2027' };
+async function api(params) {
+  if (IN_GAS) return gas(params);
+  if (DEMO) {
+    await new Promise(r => setTimeout(r, 300));
+    if (params.action === 'guest') return { ok:true, event:demoEvent, guest:{ name:'משפחת כהן', invited:4, status:'', coming:null, note:'' } };
+    return { ok:true };
+  }
+  const r = await fetch(API_URL + '?' + new URLSearchParams(params));
+  return r.json();
+}
+
+function showEvent(ev) {
+  if (!ev) return;
+  $('couple').textContent = ev.couple || '';
+  $('date').textContent = [ev.date, ev.time].filter(Boolean).join(' · ');
+  if (ev.venue || ev.address) {
+    $('venueBox').hidden = false;
+    $('venue').textContent = ev.venue || '';
+    $('address').textContent = ev.address || '';
+    const q = encodeURIComponent([ev.venue, ev.address].filter(Boolean).join(' '));
+    $('waze').href = ev.waze || ('https://waze.com/ul?q=' + encodeURIComponent(ev.address || ev.venue) + '&navigate=yes');
+    $('maps').href = ev.maps || ('https://www.google.com/maps/search/?api=1&query=' + q);
+  }
+  if (ev.deadline) $('deadline').textContent = 'נשמח לתשובה עד ' + ev.deadline;
+  if (ev.couple) document.title = 'החתונה של ' + ev.couple;
+}
+
+function setStatus(v) {
+  status = v;
+  document.querySelectorAll('.choice').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('countBox').hidden = v !== 'yes';
+  $('submit').disabled = !v;
+}
+function setCount(n) {
+  const max = guest ? guest.invited : 1;
+  count = Math.max(1, Math.min(max, n));
+  $('count').textContent = count;
+  $('minus').disabled = count <= 1;
+  $('plus').disabled = count >= max;
+}
+function showThanks() {
+  $('form').hidden = true; $('thanks').hidden = false;
+  if (status === 'yes') {
+    $('tIcon').textContent = '🥂';
+    $('tTitle').textContent = 'תודה, נתראה בחתונה!';
+    $('tText').textContent = 'רשמנו ' + count + (count === 1 ? ' אורח/ת' : ' אורחים') + '.';
+  } else {
+    $('tIcon').textContent = '💛';
+    $('tTitle').textContent = 'תודה שעדכנתם';
+    $('tText').textContent = 'חבל שלא תוכלו להגיע, נתגעגע.';
+  }
+}
+
+document.querySelectorAll('.choice').forEach(b => b.onclick = () => setStatus(b.dataset.v));
+$('plus').onclick = () => setCount(count + 1);
+$('minus').onclick = () => setCount(count - 1);
+$('edit').onclick = () => { $('thanks').hidden = true; $('form').hidden = false; };
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  if (!status) return;
+  $('submit').disabled = true; $('submit').textContent = 'שולח…'; $('err').hidden = true;
+  try {
+    const res = await api({ action:'rsvp', id:ID, status, count: status === 'yes' ? count : 0, note:$('note').value.trim() });
+    if (!res.ok) throw new Error(res.error);
+    showThanks();
+  } catch (err) {
+    $('err').textContent = 'משהו השתבש, נסו שוב בעוד רגע.';
+    $('err').hidden = false;
+  } finally {
+    $('submit').disabled = false; $('submit').textContent = 'שליחת אישור';
+  }
+};
+
+(async () => {
+  try {
+    const res = await api({ action:'guest', id:ID });
+    showEvent(res.event);
+    $('loading').hidden = true;
+    if (!res.ok) { $('notFound').hidden = false; return; }
+    guest = res.guest;
+    $('name').textContent = guest.name;
+    $('note').value = guest.note || '';
+    setCount(guest.coming || guest.invited);
+    if (guest.status) { setStatus(guest.status); showThanks(); }
+    else $('form').hidden = false;
+  } catch (err) {
+    $('loading').textContent = 'לא הצלחנו לטעון. נסו לרענן את הדף.';
+  }
+})();
+</script>
+</body>
+</html>
